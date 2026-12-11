@@ -1,0 +1,41 @@
+name: Delete All Org Projects
+
+on:
+  workflow_dispatch: # Memungkinkan Anda menjalankan action ini secara manual dari tab Actions
+
+jobs:
+  delete-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete All Projects v2
+        env:
+          # Membutuhkan Personal Access Token (PAT) dengan scope 'admin:org' atau 'project'
+          GH_TOKEN: ${{ secrets: ORG_DELETE_PROJECTS_TOKEN }} 
+          ORG_NAME: "NAMA_ORGANISASI_ANDA" # Ganti dengan nama organisasi Anda
+        run: |
+          echo "Mengambil daftar project untuk organisasi: $ORG_NAME..."
+          
+          # 1. Ambil semua ID project (v2) dalam format JSON dan lakukan perulangan
+          PROJECTS=$(gh project list --org "$ORG_NAME" --format json --limit 1000)
+          
+          # Cek apakah ada project yang ditemukan
+          COUNT=$(echo "$PROJECTS" | jq '. | length')
+          echo "Ditemukan $COUNT project."
+          
+          if [ "$COUNT" -eq 0 ]; then
+            echo "Tidak ada project untuk dihapus."
+            exit 0
+          fi
+          
+          # 2. Hapus setiap project satu per satu berdasarkan ID / Nomor Project
+          echo "$PROJECTS" | jq -c '.[]' | while read -r project; do
+            NUMBER=$(echo "$project" | jq '.number')
+            TITLE=$(echo "$project" | jq -r '.title')
+            
+            echo "Menghapus Project #$NUMBER: '$TITLE'..."
+            
+            # Perintah untuk menghapus project v2
+            gh project delete $NUMBER --org "$ORG_NAME"
+          done
+          
+          echo "Semua project berhasil dihapus!"
