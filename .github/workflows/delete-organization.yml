@@ -11,7 +11,7 @@ jobs:
         env:
           # Perbaikan sintaks: menggunakan titik (.) bukan titik dua (:)
           GH_TOKEN: ${{ secrets.ORG_DELETE_PROJECTS_TOKEN }} 
-          ORG_NAME: "NAMA_ORGANISASI_ANDA" # Ganti dengan nama organisasi Anda
+          ORG_NAME: "yuros-class" # Ganti dengan nama organisasi Anda
         run: |
           echo "Mengambil daftar project untuk organisasi: $ORG_NAME..."
           
